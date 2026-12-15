@@ -53,14 +53,20 @@ object Cine {
 
     // Type
     val Sans = FontFamily(
-        Font(R.font.inter_regular, FontWeight.Normal),
-        Font(R.font.inter_medium, FontWeight.Medium),
-        Font(R.font.inter_semibold, FontWeight.SemiBold),
-        Font(R.font.inter_bold, FontWeight.Bold),
+        Font(R.font.jakarta_regular, FontWeight.Normal),
+        Font(R.font.jakarta_medium, FontWeight.Medium),
+        Font(R.font.jakarta_semibold, FontWeight.SemiBold),
+        Font(R.font.jakarta_bold, FontWeight.Bold),
+        Font(R.font.jakarta_extrabold, FontWeight.ExtraBold),
+        Font(R.font.jakarta_extrabold, FontWeight.Black),
     )
     val Display = FontFamily(
         Font(R.font.space_grotesk_medium, FontWeight.Medium),
         Font(R.font.space_grotesk_bold, FontWeight.Bold),
+        Font(R.font.space_grotesk_bold, FontWeight.ExtraBold),
+        Font(R.font.space_grotesk_bold, FontWeight.Black),
+        Font(R.font.space_grotesk_medium, FontWeight.Normal),
+        Font(R.font.space_grotesk_medium, FontWeight.SemiBold),
     )
 
     /** Numeric readout (ISO, shutter, fps...). */

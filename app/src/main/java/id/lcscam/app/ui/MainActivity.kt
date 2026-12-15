@@ -23,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -86,8 +87,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
         permissionsGranted = hasCameraPermission()
         I18n.apply(container.settings.settings.value.language)
@@ -161,6 +163,13 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    /** Full screen on the camera screen only; Settings and the other pages show the status bar. */
+    private fun setFullScreen(on: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     private fun hasCameraPermission() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun requestPermissions() {
@@ -175,6 +184,10 @@ class MainActivity : ComponentActivity() {
         val c = container
         NavHost(nav, startDestination = "camera", modifier = Modifier.fillMaxSize().background(Cine.Black)) {
             composable("camera") {
+                DisposableEffect(Unit) {
+                    setFullScreen(true)
+                    onDispose { setFullScreen(false) }
+                }
                 val vm: CameraViewModel = viewModel(factory = CameraViewModel.Factory(c))
                 CameraScreen(vm, onOpenSettings = { nav.navigate("settings") }, onOpenPlans = { nav.navigate("plans") })
             }

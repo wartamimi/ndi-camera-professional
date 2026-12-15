@@ -88,11 +88,11 @@ fun AboutScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("About", 
     Text(tr("The NDI SDK is licensed under the NDI SDK License Agreement and is not covered by this project's source licence. " +
         "Third-party notices for libndi are shipped by NDI in libndi_licenses.txt. " +
         "AndroidX and Kotlin libraries are licensed under the Apache License 2.0. " +
-        "The Inter and Space Grotesk typefaces are licensed under the SIL Open Font License 1.1 (full text in the app's assets/licenses).",
+        "The Plus Jakarta Sans and Space Grotesk typefaces are licensed under the SIL Open Font License 1.1 (full text in the app's assets/licenses).",
         "NDI SDK dilisensikan di bawah NDI SDK License Agreement dan tidak termasuk lisensi kode sumber proyek ini. " +
         "Pemberitahuan pihak ketiga untuk libndi disertakan NDI di libndi_licenses.txt. " +
         "Library AndroidX dan Kotlin dilisensikan di bawah Apache License 2.0. " +
-        "Huruf Inter dan Space Grotesk dilisensikan di bawah SIL Open Font License 1.1 (teks lengkap di assets/licenses aplikasi)."), color = Cine.Dim, fontSize = 12.sp)
+        "Huruf Plus Jakarta Sans dan Space Grotesk dilisensikan di bawah SIL Open Font License 1.1 (teks lengkap di assets/licenses aplikasi)."), color = Cine.Dim, fontSize = 12.sp)
 }
 
 const val PRIVACY_POLICY_URL = "https://wartamimi.github.io/ndi-camera-professional/privacy/"

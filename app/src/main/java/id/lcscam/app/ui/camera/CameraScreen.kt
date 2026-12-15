@@ -478,20 +478,17 @@ private fun BottomSheet(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         SheetHandle(collapsed) { vm.setControlsCollapsed(!collapsed) }
-        if (!collapsed) {
-            TileGrid(paramTiles(vm, caps, c, active, onSelect), columns = 5, Modifier.padding(horizontal = 12.dp))
-            Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                    GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 52.dp, container = Cine.GlassHi,
-                        enabled = caps != null) { switchCamera(vm, caps, onSelect) }
-                }
-                LiveButton(vm, ui, 76.dp)
-                Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MicButton(vm, 52.dp) }
+        if (!collapsed) TileGrid(paramTiles(vm, caps, c, active, onSelect), columns = 5, Modifier.padding(horizontal = 12.dp))
+        // Switch camera, live and mic stay available when the sheet is collapsed.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 52.dp, container = Cine.GlassHi,
+                    enabled = caps != null) { switchCamera(vm, caps, onSelect) }
             }
-            StreamReadout(vm, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
-        } else {
-            LiveButton(vm, ui, 70.dp)
+            LiveButton(vm, ui, 76.dp)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MicButton(vm, 52.dp) }
         }
+        if (!collapsed) StreamReadout(vm, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
     }
 }
 
@@ -542,7 +539,10 @@ private fun SideRail(
         }
         if (collapsed) {
             Spacer(Modifier.weight(1f))
+            GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 44.dp, container = Cine.GlassHi,
+                enabled = caps != null) { switchCamera(vm, caps, onSelect) }
             LiveButton(vm, ui, 72.dp)
+            MicButton(vm, 44.dp)
             Spacer(Modifier.weight(1f))
         } else {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
