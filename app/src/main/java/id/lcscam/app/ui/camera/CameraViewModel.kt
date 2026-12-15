@@ -86,6 +86,8 @@ class CameraViewModel(val c: AppContainer) : ViewModel() {
     fun zoomIn() { capabilities.value?.let { zoomTo(it.zoomRange.upper) } }
     fun zoomOut() { capabilities.value?.let { zoomTo(it.zoomRange.lower) } }
     fun stopZoom() = c.cameraEngine.stopZoomRamp()
+    fun setHudHidden(h: Boolean) = c.settings.update { it.copy(hudHidden = h) }
+    fun setControlsCollapsed(v: Boolean) = c.settings.update { it.copy(controlsCollapsed = v) }
     fun setZoomDuration(sec: Int) = c.settings.update { it.copy(zoomDurationSec = sec.coerceIn(0, 8)) }
     fun setTorch(on: Boolean) = update { it.copy(torch = on) }
     fun setOis(on: Boolean) = update { it.copy(ois = on) }

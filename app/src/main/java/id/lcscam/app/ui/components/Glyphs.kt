@@ -29,6 +29,14 @@ object Glyphs {
     val Back by lazy { stroke("back", "M15 18L9 12L15 6") }
     val Chevron by lazy { stroke("chevron", "M9 6L15 12L9 18") }
     val Close by lazy { stroke("close", "M6 6L18 18", "M18 6L6 18") }
+    val Eye by lazy { stroke("eye", "M2 12C4.5 7 8 5 12 5C16 5 19.5 7 22 12C19.5 17 16 19 12 19C8 19 4.5 17 2 12Z", "M12 9A3 3 0 1 1 12 15A3 3 0 1 1 12 9Z") }
+    val EyeOff by lazy {
+        stroke("eyeoff", "M10.6 5.1A10 10 0 0 1 12 5C16 5 19.5 7 22 12A16 16 0 0 1 19.6 15.5", "M6.6 6.6C4.7 7.8 3.2 9.6 2 12C4.5 17 8 19 12 19C13.9 19 15.6 18.5 17.2 17.5",
+            "M9.9 9.9A3 3 0 0 0 14.1 14.1", "M3 3L21 21")
+    }
+    val ChevronDown by lazy { stroke("chevdown", "M6 9L12 15L18 9") }
+    val ChevronRight by lazy { stroke("chevright", "M9 6L15 12L9 18") }
+    val ChevronLeft by lazy { stroke("chevleft", "M15 6L9 12L15 18") }
     val Check by lazy { stroke("check", "M5 12.5L10 17.5L19 7") }
     val Sliders by lazy {
         stroke("sliders", "M4 6H13", "M17 6H20", "M4 12H7", "M11 12H20", "M4 18H15", "M19 18H20",

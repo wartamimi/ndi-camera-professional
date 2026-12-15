@@ -25,6 +25,8 @@ The `VALIDATION-no-ndi` APK from CI is for compile checks only: it shows "NDI SD
 
 Each tile shows its current value (auto values are prefixed with *A*, manual values are amber). Tapping a tile opens its panel above the sheet; tap the tile again or the close button to hide it. The left button in the sheet switches between the rear and front camera, the right side shows the audio meter and the mute button. In landscape the same controls sit in a rail on the right.
 
+**Minimal controls:** drag the bottom sheet down (or tap its handle) to shrink it to the live button only; drag it up or tap the handle to bring the controls back. In landscape use the arrow button at the top of the rail. **Clean view:** the eye button at the top hides the status pills, zoom presets, guides and histogram (the red LIVE pill stays visible while streaming); tap it again to show them. Both choices are remembered.
+
 | Control | Behaviour |
 |---|---|
 | LENS | Every camera and physical lens the device exposes; plus verified resolution@fps modes |
