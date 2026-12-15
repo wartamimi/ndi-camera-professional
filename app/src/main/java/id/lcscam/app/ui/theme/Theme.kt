@@ -66,7 +66,7 @@ object Cine {
     /** Numeric readout (ISO, shutter, fps...). */
     val value = TextStyle(fontFamily = Display, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Text)
     /** Small caption above a value. */
-    val label = TextStyle(fontFamily = Sans, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.3.sp, color = Dim)
+    val label = TextStyle(fontFamily = Sans, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 0.4.sp, color = Dim)
     val title = TextStyle(fontFamily = Display, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = Text)
     val body = TextStyle(fontFamily = Sans, fontSize = 14.sp, fontWeight = FontWeight.Normal, color = Text)
     val caption = TextStyle(fontFamily = Sans, fontSize = 12.sp, fontWeight = FontWeight.Normal, color = Dim)
@@ -89,21 +89,21 @@ private val scheme = darkColorScheme(
 
 private val typography = Typography().let { t ->
     Typography(
-        displayLarge = t.displayLarge.copy(fontFamily = Cine.Display),
-        displayMedium = t.displayMedium.copy(fontFamily = Cine.Display),
-        displaySmall = t.displaySmall.copy(fontFamily = Cine.Display),
-        headlineLarge = t.headlineLarge.copy(fontFamily = Cine.Display),
-        headlineMedium = t.headlineMedium.copy(fontFamily = Cine.Display),
-        headlineSmall = t.headlineSmall.copy(fontFamily = Cine.Display),
-        titleLarge = t.titleLarge.copy(fontFamily = Cine.Display),
-        titleMedium = t.titleMedium.copy(fontFamily = Cine.Sans),
-        titleSmall = t.titleSmall.copy(fontFamily = Cine.Sans),
-        bodyLarge = t.bodyLarge.copy(fontFamily = Cine.Sans),
-        bodyMedium = t.bodyMedium.copy(fontFamily = Cine.Sans),
-        bodySmall = t.bodySmall.copy(fontFamily = Cine.Sans),
-        labelLarge = t.labelLarge.copy(fontFamily = Cine.Sans),
-        labelMedium = t.labelMedium.copy(fontFamily = Cine.Sans),
-        labelSmall = t.labelSmall.copy(fontFamily = Cine.Sans),
+        displayLarge = t.displayLarge.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        displayMedium = t.displayMedium.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        displaySmall = t.displaySmall.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        headlineLarge = t.headlineLarge.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        headlineMedium = t.headlineMedium.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        headlineSmall = t.headlineSmall.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        titleLarge = t.titleLarge.copy(fontFamily = Cine.Display, letterSpacing = 0.sp),
+        titleMedium = t.titleMedium.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        titleSmall = t.titleSmall.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        bodyLarge = t.bodyLarge.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        bodyMedium = t.bodyMedium.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        bodySmall = t.bodySmall.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        labelLarge = t.labelLarge.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        labelMedium = t.labelMedium.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
+        labelSmall = t.labelSmall.copy(fontFamily = Cine.Sans, letterSpacing = 0.sp),
     )
 }
 

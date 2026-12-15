@@ -56,7 +56,7 @@ fun GlassPill(
     val base = if (container != null) modifier.clip(Cine.RPill).background(container) else modifier.glass()
     Row(
         base.then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 12.dp, vertical = 7.dp),
+            .padding(horizontal = 11.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (dot != null) {
@@ -116,13 +116,12 @@ fun ParamTile(
 ) {
     Column(
         modifier
-            .widthIn(min = 64.dp)
             .height(54.dp)
             .alpha(if (enabled) 1f else 0.35f)
             .clip(Cine.RMedium)
             .background(if (active) Cine.Accent else Cine.GlassHi)
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 10.dp),
+            .padding(horizontal = 4.dp),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -131,11 +130,12 @@ fun ParamTile(
                 Icon(Glyphs.Lock, null, tint = if (active) Color(0xFF111111) else Cine.Dim, modifier = Modifier.size(10.dp))
                 Spacer(Modifier.width(3.dp))
             }
-            Text(label, style = Cine.label.copy(color = if (active) Color(0xCC111111) else Cine.Dim))
+            Text(label, style = Cine.label.copy(fontSize = 9.sp, color = if (active) Color(0xCC111111) else Cine.Dim),
+                maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
-        Text(value, style = Cine.value.copy(fontSize = 15.sp, color = when {
+        Text(value, style = Cine.value.copy(fontSize = 14.sp, color = when {
             active -> Color(0xFF111111); locked -> Cine.Dim; manual -> Cine.Accent; else -> Cine.Text
-        }), maxLines = 1)
+        }), maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

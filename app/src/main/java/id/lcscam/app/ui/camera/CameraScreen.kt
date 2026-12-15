@@ -94,6 +94,10 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
@@ -232,7 +236,6 @@ private fun TopOverlay(vm: CameraViewModel, camState: CameraState, onOpenSetting
     val ndi by vm.ndiStatus.collectAsStateWithLifecycle()
     val net by vm.network.collectAsStateWithLifecycle()
     val health by vm.health.collectAsStateWithLifecycle()
-    val settings by vm.settings.collectAsStateWithLifecycle()
     val tier by vm.tier.collectAsStateWithLifecycle()
     val elapsed = rememberElapsed(vm)
     val free = rememberFreeRemaining(vm)
@@ -259,31 +262,27 @@ private fun TopOverlay(vm: CameraViewModel, camState: CameraState, onOpenSetting
                 }
             }
             Spacer(Modifier.weight(1f))
-            val batt = "${health.batteryPercent ?: "--"}%${if (health.charging) "+" else ""}"
-            val temp = health.batteryTempC?.let { String.format(Locale.US, " · %.0f°", it) } ?: ""
-            GlassPill(batt + temp, contentColor = if (health.throttling) Cine.Rec else Cine.Dim)
+            val batt = "${health.batteryPercent ?: "--"}%"
+            val temp = health.batteryTempC?.let { String.format(Locale.US, "  %.0f°C", it) } ?: ""
+            GlassPill(batt + temp, contentColor = if (health.throttling) Cine.Warn else Cine.Text)
             GlassIconButton(Glyphs.Sliders, tr("Settings", "Pengaturan"), onClick = onOpenSettings)
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             mode?.let { GlassPill("${it.resolution.label} · ${it.fps}") }
-            val name = when (val s = ndi) {
-                is NdiStatus.SourceActive -> s.sourceName
-                is NdiStatus.SenderInitialized -> s.sourceName
-                else -> settings.sourceName
-            }
-            GlassPill(name)
             val netText = when (net.transport) {
-                Transport.WIFI -> "Wi-Fi" + (net.wifiRssiDbm?.let { " $it" } ?: "")
+                Transport.WIFI -> "Wi-Fi"
                 Transport.ETHERNET -> "Ethernet"
-                Transport.NONE -> tr("No network", "Tanpa jaringan")
-                else -> net.transport.name
+                Transport.NONE -> tr("Offline", "Offline")
+                else -> tr("Cellular", "Seluler")
             }
-            GlassPill(netText, dot = if (net.connected) Cine.Ok else Cine.Rec)
-            if (health.thermalStatus > 0) GlassPill(health.thermalLabel, dot = if (health.throttling) Cine.Rec else Cine.Warn)
+            GlassPill(netText, dot = if (net.connected && (net.transport == Transport.WIFI || net.transport == Transport.ETHERNET)) Cine.Ok else Cine.Rec)
+            if (health.thermalStatus > 0) GlassPill(health.thermalLabel.lowercase().replaceFirstChar { it.uppercase() },
+                dot = if (health.throttling) Cine.Rec else Cine.Warn)
+            Spacer(Modifier.weight(1f))
             if (tier == Tier.FREE) {
-                GlassPill(free ?: "FREE", container = Cine.Accent, contentColor = Color(0xFF111111), onClick = onOpenPlans)
+                GlassPill(free ?: "Free", container = Cine.Accent, contentColor = Color(0xFF111111), onClick = onOpenPlans)
             } else {
-                GlassPill(tier.label.uppercase(), contentColor = Cine.Accent, onClick = onOpenPlans)
+                GlassPill(tier.label, contentColor = Cine.Accent, onClick = onOpenPlans)
             }
         }
     }
@@ -320,7 +319,7 @@ private fun paramTiles(vm: CameraViewModel, caps: CameraCapabilities?, c: Camera
     val noExp = !vm.has(Feature.MANUAL_EXPOSURE)
     val manualExp = !c.autoExposure
     return listOf(
-        { m -> ParamTile(tr("LENS", "LENSA"), caps?.lens?.label?.substringBefore(" (")?.take(8) ?: "--", active == Panel.LENS, caps != null, m) { onSelect(Panel.LENS) } },
+        { m -> ParamTile(tr("LENS", "LENSA"), lensShort(caps), active == Panel.LENS, caps != null, m) { onSelect(Panel.LENS) } },
         { m -> ParamTile("ISO", if (c.autoExposure) "A ${t.iso ?: ""}".trim() else c.iso.toString(), active == Panel.ISO, caps?.manualIsoAvailable == true, m,
             locked = noExp, manual = manualExp) { onSelect(Panel.ISO) } },
         { m -> ParamTile("SHUTTER", if (c.autoExposure) (t.exposureTimeNs?.let { "A " + ModeSelection.shutterLabel(it) } ?: "AUTO") else ModeSelection.shutterLabel(c.exposureTimeNs),
@@ -337,6 +336,13 @@ private fun paramTiles(vm: CameraViewModel, caps: CameraCapabilities?, c: Camera
         { m -> ParamTile(tr("VIEW", "TAMPILAN"), tr("Tools", "Alat"), active == Panel.TOOLS, true, m) { onSelect(Panel.TOOLS) } },
         { m -> ParamTile(tr("TORCH", "SENTER"), if (c.torch) tr("ON", "NYALA") else tr("OFF", "MATI"), false, caps?.flashAvailable == true, m, manual = c.torch) { vm.setTorch(!c.torch) } },
     )
+}
+
+/** Short lens name for a tile: focal length when known ("24mm"), else front/rear. */
+private fun lensShort(caps: CameraCapabilities?): String {
+    val l = caps?.lens ?: return "--"
+    l.focalLengthsMm.firstOrNull()?.let { return String.format(Locale.US, "%.0fmm", it) }
+    return if (l.facing == LensFacing.FRONT) tr("Front", "Depan") else tr("Rear", "Belakang")
 }
 
 /** Round start/stop button. Idle: red disc. Live: red rounded square inside a white ring. */
@@ -357,19 +363,29 @@ private fun LiveButton(vm: CameraViewModel, ui: LiveUi, size: androidx.compose.u
     }
 }
 
-/** Audio meter with the mute toggle under it. */
+/** Mute toggle; the live input level fills the button from the bottom, red when clipping. */
 @Composable
-private fun AudioControl(vm: CameraViewModel, modifier: Modifier = Modifier) {
+private fun MicButton(vm: CameraViewModel, size: androidx.compose.ui.unit.Dp) {
     val levels by vm.audioLevels.collectAsStateWithLifecycle()
     val audioState by vm.audioState.collectAsStateWithLifecycle()
     val settings by vm.settings.collectAsStateWithLifecycle()
     var m by remember { mutableStateOf(vm.c.audioEngine.currentConfig().muted) }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        AudioMeter(levels, Modifier.width(20.dp).height(30.dp))
-        GlassIconButton(if (m) Glyphs.MicOff else Glyphs.Mic, if (m) tr("Unmute", "Nyalakan mikrofon") else tr("Mute", "Bisukan"),
-            size = 36.dp, container = if (m) Cine.Rec.copy(alpha = 0.25f) else Cine.GlassHi,
-            tint = if (m) Cine.Rec else if (audioState is id.lcscam.app.domain.model.AudioState.Capturing) Cine.Text else Cine.Dim,
-            enabled = settings.audioEnabled) { m = !m; vm.setMuted(m) }
+    val capturing = audioState is id.lcscam.app.domain.model.AudioState.Capturing
+    val peak = levels.peakDb.maxOrNull() ?: -120f
+    val target = if (m || !capturing) 0f else ((peak + 60f) / 60f).coerceIn(0f, 1f)
+    val level by animateFloatAsState(target, tween(90), label = "level")
+    val enabled = settings.audioEnabled
+    Box(
+        Modifier.size(size).clip(CircleShape).background(if (m) Cine.Rec.copy(alpha = 0.22f) else Cine.GlassHi)
+            .alpha(if (enabled) 1f else 0.4f)
+            .clickable(enabled = enabled) { m = !m; vm.setMuted(m) }
+            .semantics { contentDescription = if (m) tr("Unmute", "Nyalakan mikrofon") else tr("Mute", "Bisukan") },
+        contentAlignment = Alignment.Center,
+    ) {
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(level)
+            .background(if (levels.clipped) Cine.Rec.copy(alpha = 0.55f) else Cine.Ok.copy(alpha = 0.45f)))
+        Icon(if (m) Glyphs.MicOff else Glyphs.Mic, null, tint = if (m) Cine.Rec else if (capturing) Cine.Text else Cine.Dim,
+            modifier = Modifier.size(size * 0.44f))
     }
 }
 
@@ -388,25 +404,38 @@ private fun StreamReadout(vm: CameraViewModel, modifier: Modifier = Modifier, ce
     val warnings by vm.warnings.collectAsStateWithLifecycle()
     val lag by vm.lagReport.collectAsStateWithLifecycle()
     val rx = (ndi as? NdiStatus.SourceActive)?.connections ?: 0
-    Column(modifier, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val st = Cine.caption.copy(fontWeight = FontWeight.SemiBold)
-            Text(String.format(Locale.US, "%.1f fps", stats.currentFps), style = st)
-            Text(String.format(Locale.US, "%.0f Mbps", stats.txBitsPerSecond / 1e6), style = st)
-            Text("$rx RX", style = st)
-            Text("${stats.totalDropped} drop", style = st.copy(color = if (stats.totalDropped > 0) Cine.Warn else Cine.Dim))
-        }
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val name = when (val s = ndi) {
+        is NdiStatus.SourceActive -> s.sourceName
+        is NdiStatus.SenderInitialized -> s.sourceName
+        else -> settings.sourceName
+    }
+    Column(modifier, horizontalAlignment = if (center) Alignment.CenterHorizontally else Alignment.Start,
+        verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        val st = Cine.caption.copy(fontWeight = FontWeight.Medium)
+        Text(
+            "$name  ·  " + String.format(Locale.US, "%.0f fps  ·  %.0f Mbps  ·  %d RX  ·  ", stats.currentFps, stats.txBitsPerSecond / 1e6, rx) +
+                tr("${stats.totalDropped} dropped", "${stats.totalDropped} drop"),
+            style = st.copy(color = if (stats.totalDropped > 0) Cine.Warn else Cine.Dim),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+            textAlign = if (center) TextAlign.Center else TextAlign.Start,
+        )
         val detail = when (val s = ndi) {
             is NdiStatus.SdkNotInstalled -> s.detail
             is NdiStatus.InitFailed -> s.detail
             is NdiStatus.SenderError -> s.detail
             else -> null
         }
-        detail?.let { Text(it, color = Cine.Rec, fontSize = 11.sp, maxLines = 2, modifier = Modifier.padding(top = 4.dp)) }
-        (warnings.firstOrNull()?.message ?: lag.firstOrNull())?.let { msg ->
-            Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Glyphs.Warning, null, tint = Cine.Warn, modifier = Modifier.size(12.dp))
-                Text(" $msg", color = Cine.Warn, fontSize = 11.sp, maxLines = 2)
+        val msg = detail ?: warnings.firstOrNull()?.message ?: lag.firstOrNull()
+        if (msg != null) {
+            val col = if (detail != null) Cine.Rec else Cine.Warn
+            Row(
+                Modifier.clip(Cine.RMedium).background(col.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Glyphs.Warning, null, tint = col, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(msg, color = col, fontSize = 12.sp, lineHeight = 16.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -425,18 +454,29 @@ private fun BottomSheet(
             .padding(top = 14.dp, bottom = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            paramTiles(vm, caps, c, active, onSelect).forEach { it(Modifier) }
-        }
-        Row(Modifier.fillMaxWidth().padding(horizontal = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 50.dp, container = Cine.GlassHi,
+        TileGrid(paramTiles(vm, caps, c, active, onSelect), columns = 5, Modifier.padding(horizontal = 12.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 52.dp, container = Cine.GlassHi,
                     enabled = caps != null) { switchCamera(vm, caps, onSelect) }
             }
-            LiveButton(vm, ui)
-            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) { AudioControl(vm) }
+            LiveButton(vm, ui, 76.dp)
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { MicButton(vm, 52.dp) }
         }
         StreamReadout(vm, Modifier.fillMaxWidth().padding(horizontal = 16.dp))
+    }
+}
+
+/** Equal-width tiles laid out in rows of [columns]. */
+@Composable
+private fun TileGrid(tiles: List<@Composable (Modifier) -> Unit>, columns: Int, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        tiles.chunked(columns).forEach { row ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                row.forEach { it(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+            }
+        }
     }
 }
 
@@ -454,19 +494,14 @@ private fun SideRail(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            paramTiles(vm, caps, c, active, onSelect).chunked(3).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { it(Modifier.weight(1f)) }
-                    repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
-                }
-            }
+            TileGrid(paramTiles(vm, caps, c, active, onSelect), columns = 3)
             StreamReadout(vm, Modifier.fillMaxWidth().padding(top = 6.dp), center = false)
         }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             GlassIconButton(Glyphs.SwitchCamera, tr("Switch camera", "Ganti kamera"), size = 44.dp, container = Cine.GlassHi,
                 enabled = caps != null) { switchCamera(vm, caps, onSelect) }
             LiveButton(vm, ui, 72.dp)
-            AudioControl(vm)
+            MicButton(vm, 44.dp)
         }
     }
 }
