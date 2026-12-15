@@ -59,6 +59,14 @@ import id.lcscam.app.ui.settings.CameraSettingsScreen
 import id.lcscam.app.ui.settings.NdiSettingsScreen
 import id.lcscam.app.ui.settings.SettingsHome
 import id.lcscam.app.ui.theme.Cine
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import id.lcscam.app.ui.components.Glyphs
+import id.lcscam.app.ui.components.PrimaryButton
 import id.lcscam.app.ui.theme.LcsCamTheme
 
 class MainActivity : ComponentActivity() {
@@ -189,14 +197,17 @@ private fun PermissionScreen(onRequest: () -> Unit) {
         Modifier.fillMaxSize().background(Cine.Black).safeDrawingPadding().padding(32.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(tr("Camera access required", "Akses kamera diperlukan"), color = Cine.Text, fontSize = 20.sp)
+        Box(Modifier.size(88.dp).background(Cine.AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Glyphs.Camera, null, tint = Cine.Accent, modifier = Modifier.size(40.dp))
+        }
+        Text(tr("Camera access required", "Akses kamera diperlukan"), style = Cine.title.copy(fontSize = 24.sp),
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
         Text(tr("LCS Cam needs the camera to send video and the microphone to send audio over NDI. " +
             "If you denied permanently, enable them in Android Settings › Apps.",
             "LCS Cam membutuhkan kamera untuk mengirim video dan mikrofon untuk mengirim audio lewat NDI. " +
-            "Jika Anda menolak secara permanen, aktifkan di Pengaturan Android › Aplikasi."), color = Cine.Dim, fontSize = 14.sp,
-            modifier = Modifier.padding(vertical = 16.dp))
-        Button(onClick = onRequest, colors = ButtonDefaults.buttonColors(containerColor = Cine.Accent)) {
-            Text(tr("GRANT PERMISSIONS", "BERI IZIN"), color = Cine.Black)
-        }
+            "Jika Anda menolak secara permanen, aktifkan di Pengaturan Android › Aplikasi."),
+            style = Cine.body.copy(color = Cine.Dim), textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp, bottom = 28.dp))
+        PrimaryButton(tr("Grant permissions", "Beri izin"), Modifier.fillMaxWidth(), onClick = onRequest)
     }
 }

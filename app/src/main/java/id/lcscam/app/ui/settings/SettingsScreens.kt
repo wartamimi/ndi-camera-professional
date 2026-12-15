@@ -47,43 +47,79 @@ import id.lcscam.app.ui.components.SettingsPage
 import id.lcscam.app.ui.components.StatusPill
 import id.lcscam.app.ui.components.SwitchRow
 import id.lcscam.app.ui.theme.Cine
+import androidx.compose.ui.text.font.FontWeight
+import id.lcscam.app.ui.components.cineFieldColors
+import id.lcscam.app.billing.Tier
+import id.lcscam.app.ui.components.Glyphs
+import id.lcscam.app.ui.components.PrimaryButton
+import id.lcscam.app.ui.components.SecondaryButton
+import id.lcscam.app.ui.components.Segmented
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import java.util.Locale
 
 @Composable
 fun SettingsHome(c: AppContainer, onBack: () -> Unit, navigate: (String) -> Unit) = SettingsPage(tr("Settings", "Pengaturan"), onBack) {
     val s by c.settings.settings.collectAsStateWithLifecycle()
+    val tier by c.billing.tier.collectAsStateWithLifecycle()
+    PlanHeroCard(tier) { navigate("plans") }
     BatteryOptimizationCard()
     // Always bilingual so the picker can be found whatever language is active.
     SectionTitle("Language / Bahasa")
-    ChipRow {
-        AppLanguage.entries.forEach { l ->
-            val label = when (l) {
-                AppLanguage.SYSTEM -> tr("Device (region)", "Ikuti perangkat (region)")
-                AppLanguage.INDONESIAN -> "Bahasa Indonesia"
-                AppLanguage.ENGLISH -> "English"
-            }
-            CineChip(label, s.language == l) {
-                I18n.apply(l) // switch immediately; the saved setting follows
-                c.settings.update { it.copy(language = l) }
-            }
-        }
+    val langs = AppLanguage.entries
+    Segmented(
+        langs.map { l -> when (l) {
+            AppLanguage.SYSTEM -> tr("Device", "Perangkat")
+            AppLanguage.INDONESIAN -> "Indonesia"
+            AppLanguage.ENGLISH -> "English"
+        } },
+        langs.indexOf(s.language).coerceAtLeast(0),
+    ) { i ->
+        val l = langs[i]
+        I18n.apply(l) // switch immediately; the saved setting follows
+        c.settings.update { it.copy(language = l) }
     }
     Text(tr("Device follows the phone's language and region: Indonesian for Indonesia, English elsewhere.",
-        "Ikuti perangkat memakai bahasa dan region ponsel: Indonesia untuk region Indonesia, Inggris untuk lainnya."),
-        color = Cine.Dim, fontSize = 12.sp)
+        "Perangkat memakai bahasa dan region ponsel: Indonesia untuk region Indonesia, Inggris untuk lainnya."),
+        style = Cine.caption, modifier = Modifier.padding(start = 4.dp, top = 8.dp))
     SectionTitle(tr("Menu", "Menu"))
     NavRow(tr("Camera", "Kamera"), tr("Lens, resolution, frame rate, output orientation, overlays",
-        "Lensa, resolusi, frame rate, orientasi output, overlay")) { navigate("settings/camera") }
-    NavRow("NDI", tr("Source name, groups, clocking, discovery self-test", "Nama source, grup, clocking, uji discovery")) { navigate("settings/ndi") }
+        "Lensa, resolusi, frame rate, orientasi output, overlay"), Glyphs.Camera) { navigate("settings/camera") }
+    NavRow("NDI", tr("Source name, groups, clocking, discovery self-test", "Nama source, grup, clocking, uji discovery"), Glyphs.Broadcast) { navigate("settings/ndi") }
     NavRow("Audio", tr("Input device, sample rate, channels, gain, A/V offset",
-        "Perangkat input, sample rate, kanal, gain, offset A/V")) { navigate("settings/audio") }
+        "Perangkat input, sample rate, kanal, gain, offset A/V"), Glyphs.Wave) { navigate("settings/audio") }
     NavRow(tr("Network diagnostics", "Diagnostik jaringan"), tr("Interface, IP, link, transmit rate, warnings",
-        "Antarmuka, IP, link, laju kirim, peringatan")) { navigate("network") }
+        "Antarmuka, IP, link, laju kirim, peringatan"), Glyphs.Network) { navigate("network") }
     NavRow(tr("Performance diagnostics", "Diagnostik performa"), tr("Frame delivery, drops, thermal, memory, capabilities",
-        "Pengiriman frame, drop, suhu, memori, kemampuan")) { navigate("diagnostics") }
+        "Pengiriman frame, drop, suhu, memori, kemampuan"), Glyphs.Gauge) { navigate("diagnostics") }
     NavRow(tr("Plans & Pricing", "Paket & Harga"), tr("Free, Pro, Max · restore purchases",
-        "Free, Pro, Max · pulihkan pembelian")) { navigate("plans") }
-    NavRow(tr("About", "Tentang"), tr("Version, NDI® SDK, licences, developer", "Versi, NDI® SDK, lisensi, pengembang")) { navigate("about") }
+        "Free, Pro, Max · pulihkan pembelian"), Glyphs.Crown) { navigate("plans") }
+    NavRow(tr("About", "Tentang"), tr("Version, NDI® SDK, licences, developer", "Versi, NDI® SDK, lisensi, pengembang"), Glyphs.Info) { navigate("about") }
+    Text("LCS Cam ${id.lcscam.app.BuildConfig.VERSION_NAME} · Dibuat oleh Munawar Tamimi", style = Cine.caption,
+        modifier = Modifier.fillMaxWidth().padding(top = 20.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+}
+
+/** Current plan at the top of Settings, with the way to upgrade. */
+@Composable
+private fun PlanHeroCard(tier: Tier, onOpen: () -> Unit) {
+    val free = tier == Tier.FREE
+    Column(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clip(Cine.RLarge)
+            .background(Brush.linearGradient(listOf(Color(0xFF3A2A0E), Color(0xFF1A1914))))
+            .clickable(onClick = onOpen).padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(tr("${tier.label} plan", "Paket ${tier.label}"), style = Cine.label.copy(fontSize = 12.sp, color = Cine.Accent))
+        Text(if (free) tr("No time limit, no watermark, up to 4K", "Tanpa batas waktu, tanpa watermark, hingga 4K")
+            else tr("Thank you for supporting LCS Cam", "Terima kasih sudah mendukung LCS Cam"),
+            style = Cine.title.copy(fontSize = 20.sp, lineHeight = 25.sp))
+        PrimaryButton(if (free) tr("See Pro & Max", "Lihat Pro & Max") else tr("Manage plan", "Kelola paket"), onClick = onOpen)
+    }
 }
 
 @Composable
@@ -183,9 +219,9 @@ fun NdiSettingsScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage("NDI",
         else -> Unit
     }
     SectionTitle(tr("Source", "Source"))
-    OutlinedTextField(name, { name = it }, label = { Text(tr("NDI source name", "Nama source NDI")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+    OutlinedTextField(name, { name = it }, label = { Text(tr("NDI source name", "Nama source NDI")) }, singleLine = true, colors = cineFieldColors(), shape = Cine.RMedium, modifier = Modifier.fillMaxWidth())
     Text(tr("Receivers show this as \"DEVICE-NAME (${name.ifBlank { "…" }})\".", "Receiver menampilkannya sebagai \"NAMA-PERANGKAT (${name.ifBlank { "…" }})\"."), color = Cine.Dim, fontSize = 12.sp)
-    OutlinedTextField(groups, { groups = it }, label = { Text(tr("NDI groups (comma separated, empty = public)", "Grup NDI (pisahkan koma, kosong = publik)")) }, singleLine = true,
+    OutlinedTextField(groups, { groups = it }, label = { Text(tr("NDI groups (comma separated, empty = public)", "Grup NDI (pisahkan koma, kosong = publik)")) }, singleLine = true, colors = cineFieldColors(), shape = Cine.RMedium,
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
     Button(onClick = {
         c.settings.update { it.copy(sourceName = name, ndiGroups = groups) }
@@ -203,7 +239,7 @@ fun NdiSettingsScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage("NDI",
         "Menjalankan NDI finder di ponsel ini dan memeriksa source-nya sendiri diumumkan lewat mDNS. " +
         "Lulus hanya membuktikan pengumuman lokal; receiver lain masih bisa terhalang client isolation Wi-Fi atau firewall."),
         color = Cine.Dim, fontSize = 12.sp)
-    OutlinedTextField(extra, { extra = it }, label = { Text(tr("Extra IPs for finder (optional, comma separated)", "IP tambahan untuk finder (opsional, pisahkan koma)")) }, singleLine = true,
+    OutlinedTextField(extra, { extra = it }, label = { Text(tr("Extra IPs for finder (optional, comma separated)", "IP tambahan untuk finder (opsional, pisahkan koma)")) }, singleLine = true, colors = cineFieldColors(), shape = Cine.RMedium,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
     Button(onClick = {
         c.settings.update { it.copy(ndiExtraIps = extra) }
@@ -219,7 +255,7 @@ fun NdiSettingsScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage("NDI",
         Text(tr("RUN DISCOVERY TEST", "JALANKAN UJI DISCOVERY"), color = Cine.Text)
     }
     testResult?.let { Text(it, color = Cine.Text, fontSize = 13.sp, modifier = Modifier.padding(top = 6.dp)) }
-    discovered?.forEach { Text("• $it", color = Cine.Dim, fontSize = 12.sp, fontFamily = Cine.Mono) }
+    discovered?.forEach { Text("• $it", color = Cine.Dim, fontSize = 12.sp, fontFamily = Cine.Display) }
 }
 
 @Composable
@@ -268,12 +304,12 @@ fun AudioSettingsScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage("Aud
         }
     }
     SectionTitle(tr("Gain (digital, applied before NDI)", "Gain (digital, diterapkan sebelum NDI)"))
-    Text(String.format(Locale.US, "%+.1f dB", s.audioGainDb), color = Cine.Text, fontFamily = Cine.Mono)
+    Text(String.format(Locale.US, "%+.1f dB", s.audioGainDb), color = Cine.Text, fontFamily = Cine.Display)
     Slider(s.audioGainDb, { v -> c.settings.update { it.copy(audioGainDb = (v * 2).toInt() / 2f) } }, valueRange = -24f..24f,
         colors = SliderDefaults.colors(thumbColor = Cine.Accent, activeTrackColor = Cine.Accent))
     Text(tr("Android exposes no standard hardware input-gain API; this is a digital gain stage.", "Android tidak menyediakan API gain input hardware standar; ini adalah gain digital."), color = Cine.Dim, fontSize = 12.sp)
     SectionTitle(tr("Audio/video sync offset", "Offset sinkron audio/video"))
-    Text(tr("${s.avOffsetMs} ms (positive delays audio timecodes)", "${s.avOffsetMs} ms (positif menunda timecode audio)"), color = Cine.Text, fontFamily = Cine.Mono)
+    Text(tr("${s.avOffsetMs} ms (positive delays audio timecodes)", "${s.avOffsetMs} ms (positif menunda timecode audio)"), color = Cine.Text, fontFamily = Cine.Display)
     Slider(s.avOffsetMs.toFloat(), { v -> c.settings.update { it.copy(avOffsetMs = (v / 5).toInt() * 5) } }, valueRange = -300f..300f,
         colors = SliderDefaults.colors(thumbColor = Cine.Accent, activeTrackColor = Cine.Accent))
 }
@@ -285,14 +321,16 @@ fun BatteryOptimizationCard() {
     var restricted by remember { mutableStateOf(BatteryOptimization.isRestricted(ctx)) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { restricted = BatteryOptimization.isRestricted(ctx) }
     if (!restricted) return
-    SectionTitle(tr("Stable background streaming", "Siaran background stabil"))
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp).clip(Cine.RLarge).background(Cine.Warn.copy(alpha = 0.10f)).padding(16.dp)) {
+    Text(tr("Stable background streaming", "Siaran background stabil"), style = Cine.body.copy(fontWeight = FontWeight.SemiBold, color = Cine.Warn))
     Text(tr("Battery optimisation is on for LCS Cam. Some phones stop the stream when the screen is off or the app is in the background. " +
         "Open the battery settings and choose \"Unrestricted\" (or \"Don't optimise\"). On Xiaomi/Oppo/Vivo also allow autostart.",
         "Optimasi baterai aktif untuk LCS Cam. Beberapa ponsel menghentikan siaran saat layar mati atau aplikasi di background. " +
         "Buka pengaturan baterai dan pilih \"Tidak dibatasi\" (atau \"Jangan optimalkan\"). Di Xiaomi/Oppo/Vivo izinkan juga mulai otomatis (autostart)."),
-        color = Cine.Warn, fontSize = 12.sp)
+        style = Cine.caption.copy(color = Cine.Text), modifier = Modifier.padding(top = 4.dp))
     Button(onClick = { BatteryOptimization.openSettings(ctx) },
         colors = ButtonDefaults.buttonColors(containerColor = Cine.Accent), modifier = Modifier.padding(top = 8.dp)) {
-        Text(tr("OPEN BATTERY SETTINGS", "BUKA PENGATURAN BATERAI"), color = Cine.Black)
+        Text(tr("Open battery settings", "Buka pengaturan baterai"), color = Cine.Black, fontWeight = FontWeight.Bold)
+    }
     }
 }
