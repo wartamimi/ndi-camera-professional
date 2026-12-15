@@ -36,6 +36,12 @@ fun AboutScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("About", 
     KeyValue(tr("Active plan", "Paket aktif"), tier.label)
     Text("© ${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} Munawar Tamimi. All rights reserved.",
         color = Cine.Dim, fontSize = 12.sp)
+    SectionTitle("Privasi")
+    Text("Kebijakan Privasi / Privacy Policy", color = Cine.Accent, fontSize = 14.sp,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier.padding(vertical = 8.dp).clickable {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+        })
     SectionTitle("Build")
     KeyValue(tr("Version", "Versi"), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
     KeyValue(tr("Build type", "Tipe build"), BuildConfig.BUILD_TYPE + if (BuildConfig.NDI_VALIDATION_BUILD) tr(" · CI validation (no NDI SDK)", " · validasi CI (tanpa NDI SDK)") else "")
@@ -58,3 +64,5 @@ fun AboutScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("About", 
         "Pemberitahuan pihak ketiga untuk libndi disertakan NDI di libndi_licenses.txt. " +
         "Library AndroidX dan Kotlin dilisensikan di bawah Apache License 2.0."), color = Cine.Dim, fontSize = 12.sp)
 }
+
+const val PRIVACY_POLICY_URL = "https://wartamimi.github.io/ndi-camera-professional/privacy/"
