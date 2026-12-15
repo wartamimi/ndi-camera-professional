@@ -37,8 +37,8 @@ jobs:
           # The GitHub-hosted Ubuntu image ships the Android SDK at $ANDROID_HOME.
           SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-36" "build-tools;35.0.0" "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" > /dev/null
-          echo "Installed:"; "$SDKM" --list_installed | grep -E "ndk|cmake|platforms;android-36|build-tools;35"
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" > /dev/null
+          echo "Installed:"; "$SDKM" --list_installed | grep -E "ndk|cmake|platforms;android-36|build-tools;36"
 
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
@@ -161,7 +161,7 @@ jobs:
         run: |
           SDKM="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | sort -V | tail -n1)"
           yes | "$SDKM" --licenses > /dev/null || true
-          "$SDKM" --install "platforms;android-36" "build-tools;35.0.0" "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" > /dev/null
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "ndk;${NDK_VERSION}" "cmake;${CMAKE_VERSION}" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare release signing (optional)
