@@ -54,6 +54,10 @@ data class AppSettings(
     val keepScreenOn: Boolean = true,
     /** Duration of preset/zoom-in/zoom-out moves in seconds; 0 = instant. */
     val zoomDurationSec: Int = 0,
+    /** Camera screen: status pills, zoom presets and guides hidden for a clean view. */
+    val hudHidden: Boolean = false,
+    /** Camera screen: bottom sheet collapsed to the live button only. */
+    val controlsCollapsed: Boolean = false,
     val language: AppLanguage = AppLanguage.SYSTEM,
     val overlays: OverlaySettings = OverlaySettings(),
 ) {

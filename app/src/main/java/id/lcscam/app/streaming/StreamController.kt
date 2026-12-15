@@ -235,7 +235,11 @@ class StreamController(
         uiVisible = visible
         updateAnalysisEnabled()
         if (visible) {
-            ensureCameraOpen()
+            // Not ensureCameraOpen(): the close() posted when the camera screen was left may not have
+            // run yet (state still Running), and skipping on that state left the preview blank after
+            // returning from Settings. open() runs on the camera thread after that close and is a
+            // no-op when the same camera is already open.
+            openCameraFromSettings()
             if (settingsRepo.settings.value.audioEnabled) audio.start()
         } else if (!streaming) {
             camera.close()

@@ -61,28 +61,31 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.util.lerp
 import id.lcscam.app.ui.splash.AnimatedLogo
+import androidx.compose.material3.Icon
+import androidx.compose.ui.graphics.vector.ImageVector
+import id.lcscam.app.ui.components.Glyphs
 import id.lcscam.app.ui.splash.SplashBg
 import id.lcscam.app.ui.splash.easeOutBack
 import id.lcscam.app.ui.splash.easeOutCubic
 import id.lcscam.app.ui.splash.seg
 import kotlin.math.absoluteValue
 
-private data class Page(val badge: String, val title: String, val body: String)
+private data class Page(val badge: ImageVector, val title: String, val body: String)
 
 private fun pages() = listOf(
-    Page("LCS", tr("Welcome to LCS Cam", "Selamat datang di LCS Cam"),
+    Page(Glyphs.Camera, tr("Welcome to LCS Cam", "Selamat datang di LCS Cam"),
         tr("Turn your Android phone into an NDI® camera for vMix, OBS, Wirecast, TriCaster and other production software, straight over your local network.",
             "Ubah ponsel Android menjadi kamera NDI® untuk vMix, OBS, Wirecast, TriCaster dan software produksi lain, langsung lewat jaringan lokal.")),
-    Page("LAN", tr("Same network as the production PC", "Satu jaringan dengan PC produksi"),
+    Page(Glyphs.Network, tr("Same network as the production PC", "Satu jaringan dengan PC produksi"),
         tr("Connect the phone and the PC to the same Wi-Fi or Ethernet. Use 5 GHz Wi-Fi or a USB-Ethernet adapter for the most stable result. The source appears in receivers automatically.",
             "Sambungkan ponsel dan PC ke Wi-Fi atau Ethernet yang sama. Gunakan Wi-Fi 5 GHz atau adaptor USB-Ethernet untuk hasil paling stabil. Source akan muncul otomatis di receiver.")),
-    Page("REC", tr("Cinema-style camera controls", "Kontrol ala kamera sinema"),
-        tr("Tap the preview to focus, long-press to lock, pinch to zoom. Set lens, ISO, shutter, white balance, zoom and overlays from the bottom bar. Press START STREAM to begin sending.",
-            "Ketuk preview untuk fokus, tekan lama untuk mengunci, cubit untuk zoom. Atur lensa, ISO, shutter, white balance, zoom dan overlay dari bar bawah. Tekan MULAI STREAM untuk mulai mengirim.")),
-    Page("PRO", tr("Start free, upgrade any time", "Mulai gratis, upgrade kapan saja"),
+    Page(Glyphs.Sliders, tr("Cinema-style camera controls", "Kontrol ala kamera sinema"),
+        tr("Tap the preview to focus, long-press to lock, pinch to zoom. Set lens, ISO, shutter, white balance, zoom and overlays from the tiles at the bottom. Press the round red button to go live.",
+            "Ketuk preview untuk fokus, tekan lama untuk mengunci, cubit untuk zoom. Atur lensa, ISO, shutter, white balance, zoom dan overlay dari ubin di bagian bawah. Tekan tombol bulat merah untuk mulai siaran.")),
+    Page(Glyphs.Crown, tr("Start free, upgrade any time", "Mulai gratis, upgrade kapan saja"),
         tr("Free version: 720p30, 15-minute sessions and a watermark. Pro unlocks 1080p60, manual controls and production features; Max adds 4K and is a one-time purchase. See Settings › Plans & Pricing.",
             "Versi Free: 720p30, sesi 15 menit dan watermark. Paket Pro membuka 1080p60, kontrol manual dan fitur produksi; Max menambah 4K dan cukup sekali bayar. Lihat di Pengaturan › Paket & Harga.")),
-    Page("OK", tr("Permissions needed", "Izin yang dibutuhkan"),
+    Page(Glyphs.Check, tr("Permissions needed", "Izin yang dibutuhkan"),
         tr("The app asks for Camera and Microphone access to send video and audio, and Notifications to show the stream status while running in the background.",
             "Aplikasi meminta akses Kamera dan Mikrofon untuk mengirim video dan audio, serta Notifikasi untuk menampilkan status stream saat berjalan di latar belakang.")),
 )
@@ -105,7 +108,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
     ) {
         Row(Modifier.fillMaxWidth().height(48.dp), horizontalArrangement = Arrangement.End) {
             androidx.compose.animation.AnimatedVisibility(!last, enter = fadeIn(), exit = fadeOut()) {
-                TextButton(onClick = onDone) { Text(tr("SKIP", "LEWATI"), color = Cine.Dim) }
+                TextButton(onClick = onDone) { Text(tr("Skip", "Lewati"), color = Cine.Dim, fontWeight = FontWeight.SemiBold) }
             }
         }
         HorizontalPager(state, Modifier.weight(1f).fillMaxWidth()) { i ->
@@ -123,13 +126,14 @@ fun OnboardingScreen(onDone: () -> Unit) {
         Button(
             onClick = { if (last) onDone() else scope.launch { state.animateScrollToPage(state.currentPage + 1) } },
             colors = ButtonDefaults.buttonColors(containerColor = Cine.Accent),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = Cine.RPill,
+            modifier = Modifier.fillMaxWidth().height(54.dp),
         ) {
             AnimatedContent(last, transitionSpec = {
                 (slideInVertically { it } + fadeIn()) togetherWith (slideOutVertically { -it } + fadeOut())
             }, label = "cta") { isLast ->
-                Text(if (isLast) tr("START", "MULAI") else tr("NEXT", "LANJUT"), color = Cine.Black,
-                    fontWeight = FontWeight.Black, fontFamily = Cine.Mono)
+                Text(if (isLast) tr("Get started", "Mulai") else tr("Next", "Lanjut"), color = Cine.Black,
+                    fontWeight = FontWeight.Bold, fontFamily = Cine.Sans, fontSize = 16.sp)
             }
         }
     }
@@ -165,7 +169,7 @@ private fun OnboardingPage(p: Page, index: Int, state: PagerState) {
         }
         Spacer(Modifier.height(28.dp))
         val titleT = easeOutCubic(seg(r, if (index == 0) 0.55f else 0.2f, if (index == 0) 0.8f else 0.6f))
-        Text(p.title, color = Cine.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+        Text(p.title, style = Cine.title.copy(fontSize = 26.sp, lineHeight = 32.sp), textAlign = TextAlign.Center,
             modifier = Modifier.graphicsLayer { alpha = titleT; translationY = (1f - titleT) * 28.dp.toPx() })
         Spacer(Modifier.height(12.dp))
         val bodyT = easeOutCubic(seg(r, if (index == 0) 0.7f else 0.35f, if (index == 0) 0.95f else 0.8f))
@@ -176,7 +180,7 @@ private fun OnboardingPage(p: Page, index: Int, state: PagerState) {
 
 /** Round badge with a slowly orbiting orange arc and a soft pulsing halo; [pop] scales it in. */
 @Composable
-private fun PulsingBadge(text: String, pop: Float, modifier: Modifier) {
+private fun PulsingBadge(icon: ImageVector, pop: Float, modifier: Modifier) {
     val inf = rememberInfiniteTransition(label = "badge")
     val spin by inf.animateFloat(0f, 360f, infiniteRepeatable(tween(4000, easing = LinearEasing)), label = "spin")
     val pulse by inf.animateFloat(0f, 1f, infiniteRepeatable(tween(1800, easing = FastOutSlowInEasing), RepeatMode.Restart), label = "pulse")
@@ -194,7 +198,7 @@ private fun PulsingBadge(text: String, pop: Float, modifier: Modifier) {
                 style = Stroke(3.dp.toPx(), cap = StrokeCap.Round))
         }
         Box(Modifier.size(96.dp).background(Cine.Panel, CircleShape), contentAlignment = Alignment.Center) {
-            Text(text, color = Cine.Accent, fontFamily = Cine.Mono, fontWeight = FontWeight.Black, fontSize = 26.sp)
+            Icon(icon, null, tint = Cine.Accent, modifier = Modifier.size(40.dp))
         }
     }
 }

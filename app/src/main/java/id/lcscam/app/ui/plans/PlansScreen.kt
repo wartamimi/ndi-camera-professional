@@ -43,6 +43,15 @@ import id.lcscam.app.ui.components.CineChip
 import id.lcscam.app.ui.components.SectionTitle
 import id.lcscam.app.ui.components.SettingsPage
 import id.lcscam.app.ui.theme.Cine
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import id.lcscam.app.ui.components.Glyphs
+import id.lcscam.app.ui.components.StatusPill
 
 private fun Context.findActivity(): Activity? {
     var c = this
@@ -80,7 +89,7 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { billing.refresh() }
 
-    Text(tr("Active plan: ${tier.label}", "Paket aktif: ${tier.label}"), color = Cine.Accent, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+    Text(tr("Active plan: ${tier.label}", "Paket aktif: ${tier.label}"), style = Cine.body.copy(color = Cine.Accent, fontWeight = FontWeight.SemiBold), modifier = Modifier.padding(start = 4.dp))
     when (val s = status) {
         BillingStatus.Connecting -> Text(tr("Connecting to Google Play…", "Menghubungkan ke Google Play…"), color = Cine.Dim, fontSize = 12.sp)
         is BillingStatus.Unavailable -> Text(tr("Google Play Billing unavailable: ${s.reason}", "Google Play Billing tidak tersedia: ${s.reason}"), color = Cine.Warn, fontSize = 12.sp)
@@ -90,21 +99,21 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
         Text(m, color = Cine.Warn, fontSize = 12.sp, modifier = Modifier.padding(top = 6.dp).clickable { billing.clearMessage() })
     }
 
-    PlanCard(title = "FREE", tagline = tierTagline(Tier.FREE), current = tier == Tier.FREE) {
-        freeLimits().forEach { Text("• $it", color = Cine.Dim, fontSize = 12.sp) }
+    PlanCard(title = "Free", tagline = tierTagline(Tier.FREE), current = tier == Tier.FREE) {
+        freeLimits().forEach { Bullet(it, dim = true) }
     }
 
     Tier.entries.filter { it != Tier.FREE }.forEach { t ->
         val product = PlanCatalog.productFor(t)!!
         val tierOffers = offers.filter { it.tier == t }
-        PlanCard(title = t.label.uppercase(), tagline = tierTagline(t), current = tier == t) {
+        PlanCard(title = t.label, tagline = tierTagline(t), current = tier == t, featured = t == Tier.PRO) {
             val newHere = Feature.entries.filter { it.minTier == t }
             if (t == Tier.MAX) {
-                Text(tr("• Every Pro feature", "• Semua fitur Pro"), color = Cine.Text, fontSize = 12.sp)
-                newHere.forEach { Text("• ${it.title}", color = Cine.Text, fontSize = 12.sp) }
-                Text(tr("• No subscription: pay once, valid forever", "• Tanpa langganan: bayar sekali, berlaku selamanya"), color = Cine.Text, fontSize = 12.sp)
+                Bullet(tr("Every Pro feature", "Semua fitur Pro"))
+                newHere.forEach { Bullet(it.title) }
+                Bullet(tr("No subscription: pay once, valid forever", "Tanpa langganan: bayar sekali, berlaku selamanya"))
             } else {
-                newHere.forEach { Text("• ${it.title}", color = Cine.Text, fontSize = 12.sp) }
+                newHere.forEach { Bullet(it.title) }
             }
             if (tierOffers.isEmpty()) {
                 Text(tr("Price not yet available from Google Play (product \"${product.productId}\" is not active in Play Console " +
@@ -117,7 +126,7 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
                     Button(
                         onClick = { ctx.findActivity()?.let { billing.launchPurchase(it, o) } },
                         colors = ButtonDefaults.buttonColors(containerColor = Cine.Accent),
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp).height(48.dp),
                     ) {
                         val period = when (o.periodLabel) {
                             "monthly" -> tr("/ month", "/ bulan"); "yearly" -> tr("/ year", "/ tahun"); "lifetime" -> tr("one-time", "sekali bayar"); else -> "/ ${o.periodLabel}"
@@ -133,13 +142,13 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
     val restoring by billing.restoring.collectAsStateWithLifecycle()
     val restoreResult by billing.restoreResult.collectAsStateWithLifecycle()
     // Restore sits above the Play subscriptions button: it asks Google Play for this account's purchases.
-    OutlinedButton(onClick = { billing.restorePurchases() }, enabled = !restoring, modifier = Modifier.fillMaxWidth()) {
+    OutlinedButton(onClick = { billing.restorePurchases() }, enabled = !restoring, modifier = Modifier.fillMaxWidth().height(48.dp), border = BorderStroke(1.dp, Cine.Line)) {
         if (restoring) {
             CircularProgressIndicator(color = Cine.Accent, strokeWidth = 2.dp, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
-            Text(tr("CHECKING GOOGLE PLAY…", "MEMERIKSA GOOGLE PLAY…"), color = Cine.Dim)
+            Text(tr("Checking Google Play…", "Memeriksa Google Play…"), color = Cine.Dim)
         } else {
-            Text(tr("RESTORE PURCHASES", "PULIHKAN PEMBELIAN"), color = Cine.Text)
+            Text(tr("Restore purchases", "Pulihkan pembelian"), color = Cine.Text)
         }
     }
     restoreResult?.let { r ->
@@ -148,7 +157,7 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
     OutlinedButton(onClick = {
         val uri = Uri.parse("https://play.google.com/store/account/subscriptions?package=${ctx.packageName}")
         ctx.startActivity(Intent(Intent.ACTION_VIEW, uri))
-    }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) { Text(tr("SUBSCRIPTIONS ON PLAY", "LANGGANAN DI PLAY"), color = Cine.Text) }
+    }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(48.dp), border = BorderStroke(1.dp, Cine.Line)) { Text(tr("Subscriptions on Play", "Langganan di Play"), color = Cine.Text) }
     Text(tr("Subscriptions renew automatically and can be cancelled any time in Google Play. Payment is handled by Google Play.",
         "Langganan diperpanjang otomatis dan bisa dibatalkan kapan saja di Google Play. Pembayaran ditangani oleh Google Play."),
         color = Cine.Dim, fontSize = 11.sp, modifier = Modifier.padding(vertical = 8.dp))
@@ -163,19 +172,29 @@ fun PlansScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("Plans & 
 }
 
 @Composable
-private fun PlanCard(title: String, tagline: String, current: Boolean, content: @Composable () -> Unit) {
+private fun PlanCard(title: String, tagline: String, current: Boolean, featured: Boolean = false, content: @Composable () -> Unit) {
+    val shape = Cine.RLarge
     Column(
-        Modifier.fillMaxWidth().padding(top = 12.dp)
-            .border(1.dp, if (current) Cine.Accent else Cine.Line, RoundedCornerShape(6.dp))
-            .background(Cine.Panel, RoundedCornerShape(6.dp))
-            .padding(12.dp),
+        Modifier.fillMaxWidth().padding(top = 12.dp).clip(shape)
+            .background(if (featured) Brush.linearGradient(listOf(Color(0xFF3A2A0E), Color(0xFF17161A))) else Brush.linearGradient(listOf(Cine.Panel, Cine.Panel)))
+            .border(1.5.dp, if (current) Cine.Accent else Color.Transparent, shape)
+            .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(title, color = Cine.Accent, fontFamily = Cine.Mono, fontWeight = FontWeight.Black, fontSize = 16.sp,
-                modifier = Modifier.weight(1f))
-            if (current) Text(tr("ACTIVE", "AKTIF"), color = Cine.Ok, fontFamily = Cine.Mono, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(title, style = Cine.title.copy(fontSize = 24.sp, color = if (featured) Cine.Accent else Cine.Text), modifier = Modifier.weight(1f))
+            if (current) StatusPill(tr("Active", "Aktif"), Cine.Ok)
         }
-        Text(tagline, color = Cine.Text, fontSize = 13.sp, modifier = Modifier.padding(bottom = 6.dp))
+        Text(tagline, style = Cine.body.copy(color = Cine.Dim), modifier = Modifier.padding(bottom = 8.dp))
         content()
+    }
+}
+
+@Composable
+private fun Bullet(text: String, dim: Boolean = false) {
+    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.Top) {
+        Icon(if (dim) Glyphs.Info else Glyphs.Check, null, tint = if (dim) Cine.Faint else Cine.Accent, modifier = Modifier.padding(top = 2.dp).size(14.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(text, style = Cine.body.copy(fontSize = 13.sp, color = if (dim) Cine.Dim else Cine.Text))
     }
 }

@@ -21,21 +21,55 @@ import id.lcscam.app.ui.components.KeyValue
 import id.lcscam.app.ui.components.SectionTitle
 import id.lcscam.app.ui.components.SettingsPage
 import id.lcscam.app.ui.theme.Cine
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import id.lcscam.app.R
 
 @Composable
 fun AboutScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("About", "Tentang"), onBack) {
     val version by c.streamController.ndiVersion.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val tier by c.billing.tier.collectAsStateWithLifecycle()
-    Text("LCS Cam", color = Cine.Text, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-    Text(tr("Professional mobile broadcast camera", "Kamera broadcast mobile profesional"), color = Cine.Dim, fontSize = 13.sp)
-    Text("Dibuat oleh Munawar Tamimi", color = Cine.Accent, fontSize = 15.sp, fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 8.dp))
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).clip(Cine.RLarge).background(Cine.Panel).padding(16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.layout.Box(Modifier.size(68.dp).clip(Cine.RMedium)
+            .background(Brush.verticalGradient(listOf(Color(0xFF191D2A), Color(0xFF0A0D18))))) {
+            // Adaptive-icon foreground keeps the logo inside the inner 2/3, so scale it up to fill the tile.
+            Image(painterResource(R.mipmap.ic_launcher_foreground), null, Modifier.size(68.dp).scale(1.45f))
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text("LCS Cam", style = Cine.title.copy(fontSize = 22.sp))
+            Text(tr("Professional mobile broadcast camera", "Kamera broadcast mobile profesional"), style = Cine.caption)
+            Text("Dibuat oleh Munawar Tamimi", color = Cine.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 4.dp))
+        }
+    }
     SectionTitle(tr("Developer", "Pengembang"))
     KeyValue(tr("Developer", "Pengembang"), "Munawar Tamimi")
     KeyValue(tr("Active plan", "Paket aktif"), tier.label)
     Text("© ${java.util.Calendar.getInstance().get(java.util.Calendar.YEAR)} Munawar Tamimi. All rights reserved.",
         color = Cine.Dim, fontSize = 12.sp)
+    SectionTitle("Privasi")
+    Text("Kebijakan Privasi / Privacy Policy", color = Cine.Accent, fontSize = 14.sp,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier.padding(vertical = 8.dp).clickable {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)))
+        })
     SectionTitle("Build")
     KeyValue(tr("Version", "Versi"), "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
     KeyValue(tr("Build type", "Tipe build"), BuildConfig.BUILD_TYPE + if (BuildConfig.NDI_VALIDATION_BUILD) tr(" · CI validation (no NDI SDK)", " · validasi CI (tanpa NDI SDK)") else "")
@@ -53,8 +87,12 @@ fun AboutScreen(c: AppContainer, onBack: () -> Unit) = SettingsPage(tr("About", 
     SectionTitle(tr("Licences", "Lisensi"))
     Text(tr("The NDI SDK is licensed under the NDI SDK License Agreement and is not covered by this project's source licence. " +
         "Third-party notices for libndi are shipped by NDI in libndi_licenses.txt. " +
-        "AndroidX and Kotlin libraries are licensed under the Apache License 2.0.",
+        "AndroidX and Kotlin libraries are licensed under the Apache License 2.0. " +
+        "The Plus Jakarta Sans and Space Grotesk typefaces are licensed under the SIL Open Font License 1.1 (full text in the app's assets/licenses).",
         "NDI SDK dilisensikan di bawah NDI SDK License Agreement dan tidak termasuk lisensi kode sumber proyek ini. " +
         "Pemberitahuan pihak ketiga untuk libndi disertakan NDI di libndi_licenses.txt. " +
-        "Library AndroidX dan Kotlin dilisensikan di bawah Apache License 2.0."), color = Cine.Dim, fontSize = 12.sp)
+        "Library AndroidX dan Kotlin dilisensikan di bawah Apache License 2.0. " +
+        "Huruf Plus Jakarta Sans dan Space Grotesk dilisensikan di bawah SIL Open Font License 1.1 (teks lengkap di assets/licenses aplikasi)."), color = Cine.Dim, fontSize = 12.sp)
 }
+
+const val PRIVACY_POLICY_URL = "https://wartamimi.github.io/ndi-camera-professional/privacy/"

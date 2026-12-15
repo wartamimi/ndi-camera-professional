@@ -49,6 +49,8 @@ class SettingsRepository(private val context: Context, private val scope: Corout
         val avOffset = intPreferencesKey("av_offset_ms")
         val keepScreenOn = booleanPreferencesKey("keep_screen_on")
         val zoomDuration = intPreferencesKey("zoom_duration_sec")
+        val hudHidden = booleanPreferencesKey("hud_hidden")
+        val controlsCollapsed = booleanPreferencesKey("controls_collapsed")
         val language = stringPreferencesKey("language")
         val zebra = booleanPreferencesKey("ov_zebra")
         val zebraLevel = intPreferencesKey("ov_zebra_level")
@@ -86,6 +88,8 @@ class SettingsRepository(private val context: Context, private val scope: Corout
             avOffsetMs = this[K.avOffset] ?: d.avOffsetMs,
             keepScreenOn = this[K.keepScreenOn] ?: d.keepScreenOn,
             zoomDurationSec = (this[K.zoomDuration] ?: d.zoomDurationSec).coerceIn(0, 8),
+            hudHidden = this[K.hudHidden] ?: d.hudHidden,
+            controlsCollapsed = this[K.controlsCollapsed] ?: d.controlsCollapsed,
             language = this[K.language]?.let { runCatching { AppLanguage.valueOf(it) }.getOrNull() } ?: d.language,
             overlays = OverlaySettings(
                 zebra = this[K.zebra] ?: o.zebra,
@@ -132,6 +136,8 @@ class SettingsRepository(private val context: Context, private val scope: Corout
                 p[K.avOffset] = s.avOffsetMs
                 p[K.keepScreenOn] = s.keepScreenOn
                 p[K.zoomDuration] = s.zoomDurationSec.coerceIn(0, 8)
+                p[K.hudHidden] = s.hudHidden
+                p[K.controlsCollapsed] = s.controlsCollapsed
                 p[K.language] = s.language.name
                 val o = s.overlays
                 p[K.zebra] = o.zebra

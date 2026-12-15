@@ -1,9 +1,8 @@
 <resources>
     <style name="Theme.LcsCam" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">@android:color/black</item>
-        <item name="android:statusBarColor">@android:color/black</item>
-        <item name="android:navigationBarColor">@android:color/black</item>
-        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+        <!-- Edge-to-edge (Android 15+ default): bars are drawn by enableEdgeToEdge() and every
+             screen handles insets itself, so no deprecated bar colours or cutout mode here. -->
+        <item name="android:windowBackground">@color/splash_background</item>
     </style>
 
     <!-- Launch (splash) theme: AndroidX SplashScreen, then switches to Theme.LcsCam. -->

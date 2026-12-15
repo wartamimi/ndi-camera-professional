@@ -11,7 +11,6 @@ import android.view.OrientationEventListener
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -59,6 +59,14 @@ import id.lcscam.app.ui.settings.CameraSettingsScreen
 import id.lcscam.app.ui.settings.NdiSettingsScreen
 import id.lcscam.app.ui.settings.SettingsHome
 import id.lcscam.app.ui.theme.Cine
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.ui.text.style.TextAlign
+import id.lcscam.app.ui.components.Glyphs
+import id.lcscam.app.ui.components.PrimaryButton
 import id.lcscam.app.ui.theme.LcsCamTheme
 
 class MainActivity : ComponentActivity() {
@@ -76,10 +84,15 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // Edge-to-edge without androidx.activity.enableEdgeToEdge(): that helper calls the
+        // Window.setStatusBarColor / setNavigationBarColor / SHORT_EDGES APIs that Android 15
+        // deprecates (Play Console flags them). Transparent bars and the cutout mode come from the
+        // theme (values-v29 / values-v30); every screen pads itself with WindowInsets.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowCompat.getInsetsController(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
         permissionsGranted = hasCameraPermission()
         I18n.apply(container.settings.settings.value.language)
@@ -153,6 +166,13 @@ class MainActivity : ComponentActivity() {
         super.onPause()
     }
 
+    /** Full screen on the camera screen only; Settings and the other pages show the status bar. */
+    private fun setFullScreen(on: Boolean) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            if (on) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
+        }
+    }
+
     private fun hasCameraPermission() = checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
 
     private fun requestPermissions() {
@@ -167,6 +187,10 @@ class MainActivity : ComponentActivity() {
         val c = container
         NavHost(nav, startDestination = "camera", modifier = Modifier.fillMaxSize().background(Cine.Black)) {
             composable("camera") {
+                DisposableEffect(Unit) {
+                    setFullScreen(true)
+                    onDispose { setFullScreen(false) }
+                }
                 val vm: CameraViewModel = viewModel(factory = CameraViewModel.Factory(c))
                 CameraScreen(vm, onOpenSettings = { nav.navigate("settings") }, onOpenPlans = { nav.navigate("plans") })
             }
@@ -189,14 +213,17 @@ private fun PermissionScreen(onRequest: () -> Unit) {
         Modifier.fillMaxSize().background(Cine.Black).safeDrawingPadding().padding(32.dp),
         verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(tr("Camera access required", "Akses kamera diperlukan"), color = Cine.Text, fontSize = 20.sp)
+        Box(Modifier.size(88.dp).background(Cine.AccentSoft, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Glyphs.Camera, null, tint = Cine.Accent, modifier = Modifier.size(40.dp))
+        }
+        Text(tr("Camera access required", "Akses kamera diperlukan"), style = Cine.title.copy(fontSize = 24.sp),
+            textAlign = TextAlign.Center, modifier = Modifier.padding(top = 24.dp))
         Text(tr("LCS Cam needs the camera to send video and the microphone to send audio over NDI. " +
             "If you denied permanently, enable them in Android Settings › Apps.",
             "LCS Cam membutuhkan kamera untuk mengirim video dan mikrofon untuk mengirim audio lewat NDI. " +
-            "Jika Anda menolak secara permanen, aktifkan di Pengaturan Android › Aplikasi."), color = Cine.Dim, fontSize = 14.sp,
-            modifier = Modifier.padding(vertical = 16.dp))
-        Button(onClick = onRequest, colors = ButtonDefaults.buttonColors(containerColor = Cine.Accent)) {
-            Text(tr("GRANT PERMISSIONS", "BERI IZIN"), color = Cine.Black)
-        }
+            "Jika Anda menolak secara permanen, aktifkan di Pengaturan Android › Aplikasi."),
+            style = Cine.body.copy(color = Cine.Dim), textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 12.dp, bottom = 28.dp))
+        PrimaryButton(tr("Grant permissions", "Beri izin"), Modifier.fillMaxWidth(), onClick = onRequest)
     }
 }
